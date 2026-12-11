@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSN</title>
+<meta name="claude:search" content="LSN, short for Learn Something New, is a clean cyber security news site. A News tab lists this week's exploited CVEs and zero-days as photo cards that open into full stories with what to do and sources, and a Learn tab holds plain-language lessons on how each new bug works. Every story and lesson can be marked read or unread, kept in the browser. It looks like a crisp white magazine with emerald and pink accents, like a security newsletter or threat digest.">
+<meta name="description" content="LSN, Learn Something New: this week's most important cyber security news, and simple lessons on how new vulnerabilities work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and tidy, a little sweet
+   IDEA a pharmacy-label style magazine: white paper, emerald brand block, pink tags, black type
+   PICTURE a real photo leading each story and lesson; the lead story gets the big one
+   COLOUR white, emerald #00a86b brand, pale pink #ffd6e0 tags, black ink; night #04140d
+   TYPE Schibsted Grotesk throughout, JetBrains Mono only for CVE ids
+   LAYOUT slim 56px sticky bar; lead story wide, then a grid of photo cards; phone: one column, bar stays one row */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);
+--ink:light-dark(#0d0f0e,#eaf6f0);
+--soft:light-dark(#5d6762,#9db5aa);
+--line:light-dark(#ebeeec,#143022);
+--panel:light-dark(#f5f7f6,#0a2017);
+--green:light-dark(#00a86b,#2fd394);
+--greenink:light-dark(#007a4e,#5fe3ac);
+--greenbg:light-dark(#e3f6ee,#0c3324);
+--pink:light-dark(#ffd6e0,#3d1825);
+--pinkink:light-dark(#a3123a,#ffa3b9);
+--red:light-dark(#d4281c,#ff7b6e);
+--redbg:light-dark(#fde7e5,#3d1512);
+--amber:light-dark(#9a5b00,#ffc56b);
+--amberbg:light-dark(#fff1da,#33250f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:var(--greenink)}
+code,.cve{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.barin{height:56px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.logo b{background:var(--green);color:#fff;border-radius:10px;padding:3px 9px;font-weight:800;font-size:18px;letter-spacing:.01em}
+.logo span{font-weight:600;font-size:15px;color:var(--soft)}
+.tabs{display:flex;gap:2px;margin-left:auto;background:var(--panel);border-radius:12px;padding:3px}
+.tab{border:0;background:none;border-radius:9px;padding:0 14px;height:38px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;color:var(--soft)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.tab .n{background:var(--pink);color:var(--pinkink);border-radius:999px;font-size:12px;padding:0 7px;line-height:18px;font-weight:800}
+.tab .n[data-z]{display:none}
+.tools{display:flex;gap:8px;align-items:center;padding-block:14px 6px;overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.search{flex:1 1 220px;max-width:340px}
+.search input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:42px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;height:42px;font-weight:700;font-size:14px;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.link{flex:none;border:0;background:none;color:var(--greenink);font-weight:700;font-size:14px;height:42px;padding:0 6px}
+.intro{padding-block:10px 18px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.intro h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+.intro p{margin:4px 0 0;color:var(--soft);font-size:15px}
+main{padding-bottom:56px}
+.img{position:relative;background:var(--pink);overflow:hidden;aspect-ratio:16/9;border-radius:14px}
+.img img{width:100%;height:100%;object-fit:cover;display:block}
+.img .ph{display:none;position:absolute;inset:0;align-items:center;justify-content:center;padding:6% 4%;
+--card:#ffffff;--coral:#ff5d73;--mint2:#00a86b;--lav:#bfeeda;--pink2:#ffb3c6;--soft:#5d6762;--ink:#0d0f0e}
+.img .ph svg{width:100%;height:100%;display:block}
+.img .ph text{font-family:inherit;font-weight:800}
+.img .f-w{fill:var(--card)}.img .f-i{fill:var(--ink)}.img .f-c{fill:var(--coral)}.img .f-m{fill:var(--mint2)}.img .f-l{fill:var(--lav)}.img .f-y{fill:#ffb347}.img .f-p{fill:var(--pink2)}.img .f-s{fill:var(--soft)}
+.img .s-i{stroke:var(--ink);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.img .s-c{stroke:var(--coral);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.img .s-w{stroke:var(--card);fill:none;stroke-width:4;stroke-linecap:round}
+.img .sh{fill:var(--ink);opacity:.1}
+.nophotos .credit{display:none}
+.img.noimg img{display:none}
+.img.noimg .ph{display:flex}
+.tags{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;right:10px}
+.tag{border-radius:8px;padding:2px 8px;font-size:12.5px;font-weight:800;white-space:nowrap;background:var(--bg);color:var(--ink)}
+.tag.x{background:var(--red);color:#fff}
+.tag.np{background:var(--ink);color:var(--bg)}
+.tag.kev{background:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:28px 22px}
+.card{display:flex;flex-direction:column;gap:10px;text-align:left;background:none;border:0;padding:0;border-radius:16px}
+.card .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:var(--soft)}
+.sev{font-weight:800;white-space:nowrap}
+.s-crit{color:var(--red)}.s-high{color:var(--amber)}.s-med{color:var(--greenink)}.s-low{color:var(--greenink)}
+.card h3{font-size:20px;font-weight:700}
+.card p{margin:0;color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.new{display:inline-flex;align-items:center;gap:6px;color:var(--pinkink);font-weight:800}
+.new::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pinkink)}
+.card.read h3{color:var(--soft)}
+.card.read .img{opacity:.75}
+.lead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:34px;padding-bottom:30px;border-bottom:1px solid var(--line)}
+.lead h3{font-size:clamp(24px,3vw,34px);font-weight:800}
+.lead p{-webkit-line-clamp:5;font-size:16.5px}
+.empty{padding:48px 16px;text-align:center;color:var(--soft);font-weight:700}
+.post{max-width:760px;margin:0 auto;padding-top:14px}
+.back{border:0;background:none;color:var(--greenink);font-weight:700;height:44px;padding:0}
+.post h2{font-size:clamp(28px,4.6vw,42px);font-weight:800;margin:8px 0 12px}
+.post .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--soft);font-weight:600}
+.post .img{margin:18px 0 6px;border-radius:18px}
+.credit{font-size:13px;color:var(--soft);margin:0 0 18px}
+.credit a{color:inherit}
+.lede{font-size:19px;line-height:1.55;margin:0 0 18px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;background:var(--panel);border-radius:14px;padding:14px 16px;margin:0 0 22px;font-size:15px}
+.facts dt{color:var(--soft);font-weight:700}
+.facts dd{margin:0}
+.post h3{font-size:22px;font-weight:800;margin:28px 0 10px}
+.post p{margin:0 0 14px}
+.post ol,.post ul{padding-left:22px;margin:0 0 14px}
+.post li{margin-bottom:7px}
+.oneline{background:var(--greenbg);border-radius:14px;padding:14px 16px;font-size:17px;font-weight:600;margin:0 0 20px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 10px;counter-reset:s}
+.step{background:var(--panel);border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600;border-top:3px solid var(--green)}
+.step.bad{border-top-color:var(--red)}
+.step b{display:block;font-size:12.5px;color:var(--soft);font-weight:800}
+.step b::before{counter-increment:s;content:counter(s) ". "}
+pre{overflow-x:auto;background:var(--panel);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+.box{border-left:4px solid var(--pink);background:color-mix(in srgb,var(--pink) 35%,var(--bg));border-radius:0 14px 14px 0;padding:14px 16px;margin:22px 0}
+.box h3{margin:0 0 6px;font-size:18px}
+.box p{margin:0}
+.src{font-size:14px;color:var(--soft)}
+.src a{margin-right:12px;display:inline-block}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 16px;height:44px;font-weight:700;font-size:15px}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.foot{border-top:1px solid var(--line);color:var(--soft);font-size:13.5px;padding-block:22px 40px}
+@media(max-width:760px){.lead{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:600px){.logo span{display:none}.tab{padding:0 11px}.intro{padding-block:4px 14px}.grid{gap:24px}.lede{font-size:17.5px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap barin">
+    <a class="logo" href="#news" aria-label="LSN home"><b>LSN</b><span>Learn Something New</span></a>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-news" aria-selected="true" data-v="news">News <span class="n" id="n-news"></span></button>
+      <button class="tab" role="tab" id="t-learn" aria-selected="false" data-v="learn">Learn <span class="n" id="n-learn"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap foot">Curated on 11 December 2026, covering 2 to 10 December 2026. Each story was checked across at least two reports, or against the vendor's own advisory as quoted by a trusted outlet. Scores are CVSS v3.1 unless marked v4. Photos from Unsplash, credited on each story; where a photo can't load, a drawing shows instead. Read marks stay in this browser only.</footer>
+
+<script>
+{
+const NEWS=[
+{id:"n-iis-105519",date:"2026-12-10",title:"Microsoft IIS zero-day lets attackers walk past login rules",cve:"CVE-2026-105519",product:"Microsoft IIS (ASP.NET Forms authentication)",cvss:"8.1",sev:"high",tags:["x","kev"],
+sum:"Microsoft shipped an out-of-band Windows update for an IIS flaw that was already being exploited. A crafted request can slip past access rules set in config, and in the worst case run code.",
+why:"No login and no user click are needed. Apps that use ASP.NET Forms authentication with config-based access rules are the ones at risk. Microsoft found it while investigating NemesIIS, the .NET bug below. CISA gave US agencies until 13 December.",
+todo:["Install the out-of-band update for your Windows build and restart (some hotpatch builds don't need a restart).","An Azure Front Door WAF rule only buys time; it isn't a fix.","If the server may already be compromised, look for exposed ASP.NET machine keys and rotate them, then hunt for leftover access."],
+src:[["Tenable FAQ","https://www.tenable.com/blog/cve-2026-105519-frequently-asked-questions-about-microsoft-iis-zero-day-vulnerability-patched"],["BreachNews","https://breachnews.com/cyber-attacks/microsoft-iis-zero-day-cve-2026-105519-emergency-patch/"]],learn:"l-path"},
+{id:"n-forti-147577",date:"2026-12-10",title:"FortiManager and FortiAnalyzer login bypass exploited",cve:"CVE-2026-147577",product:"Fortinet FortiManager, FortiAnalyzer and their Cloud versions",cvss:"9.6",sev:"crit",tags:["x","kev"],
+sum:"Fortinet says an improper-authentication bug that lets an attacker with no account run code through crafted HTTP or HTTPS requests is being used against FortiManager.",
+why:"FortiManager controls whole fleets of FortiGate firewalls, so owning it can mean owning the network edge. Fortinet published indicators of compromise. The same release fixed CVE-2026-149137, a 9.8 path traversal in the same products.",
+todo:["Upgrade to 8.0.3 or 7.6.9 (some fixes have been out since 30 November).","Until then, allow the web interface only from admin IPs, or switch the HTTP and HTTPS interface off.","Check Fortinet's indicators of compromise."],
+src:[["SecurityWeek","https://www.securityweek.com/fortinet-warns-of-exploited-fortimanager-vulnerability/"],["SecurityOnline KEV roundup","https://securityonline.info/cisa-kev-catalog-additions-net-f5-bigip-cisco/"]]},
+{id:"n-panos-0342",date:"2026-12-09",title:"PAN-OS SAML flaw can crash firewalls into maintenance mode",cve:"CVE-2026-0342",product:"Palo Alto Networks PAN-OS (PA-Series, VM-Series, Panorama)",cvss:"8.3 v4",sev:"high",tags:["kev"],
+sum:"A crafted SAML response can knock a firewall over, or make it send requests to internal services for the attacker. Repeated tries push the box into maintenance mode.",
+why:"No login needed. Cloud NGFW isn't affected. The CVSS 4.0 vector says attacks have been seen, and this week's KEV trackers list it as added.",
+todo:["Follow Palo Alto Networks' advisory for fixed versions.","Limit the management interface and the Captive Portal to trusted internal IPs."],
+src:[["Rapid7 DB","https://www.rapid7.com/db/vulnerabilities/cve-2026-0342/"],["Senserva KEV week","https://senserva.com/exploited-this-week.html"]]},
+{id:"n-nemesiis",date:"2026-12-09",title:"NemesIIS: one web request runs code on ASP.NET servers",cve:"CVE-2026-142748",product:"Microsoft .NET Framework 3.5 to 4.8.1 (ASP.NET on IIS)",cvss:"9.8",sev:"crit",tags:["x","kev"],
+sum:"Patched on 8 December, exploited in the wild by 9 December. Special characters in a request path break out of the code ASP.NET writes when it compiles pages, so attacker text becomes code.",
+why:"No login, no click, and it lives in the framework, so many apps are exposed at once. Rapid7 saw attackers steal machine keys and drop Cobalt Strike. .NET 5+ and .NET Core are not affected.",
+todo:["Patch now and restart (Server 2022 4.8.1 is KB5137284, Server 2025 is KB5137282).","Hunt internet-facing servers for w3wp.exe starting cmd.exe and for findstr searches for machineKey.","Rotate machine keys after you investigate."],
+src:[["Rapid7","https://rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework"],["SecurityOnline KEV roundup","https://securityonline.info/cisa-kev-catalog-additions-net-f5-bigip-cisco/"]],learn:"l-nemesiis"},
+{id:"n-f5-145717",date:"2026-12-09",title:"F5 BIG-IP APM zero-day runs code inside the traffic engine",cve:"CVE-2026-145717",product:"F5 BIG-IP APM 21.1.0, 17.5.x, 17.1.x with a VDI profile",cvss:"9.8",sev:"crit",tags:["x","kev"],
+sum:"F5 says this eval-injection bug, reported by Mandiant, has been exploited. An attacker with no login runs code inside TMM, the core of BIG-IP.",
+why:"BIG-IP APM is the remote-access front door for many companies. F5's December release also fixed CVE-2026-144435, an SSRF in F5 AI Guardrails that is exploited too.",
+todo:["Install the December EHF builds (21.1.0.4.0.48.3, 17.5.1.11.0.177.12, 17.1.3.7.0.57.4).","If you can't patch yet, ask F5 support for the iRule mitigation (advisory K000163963)."],
+src:[["SecurityOnline","https://securityonline.info/f5-december-2026-patches-cve-2026-145717/"],["SecurityOnline KEV roundup","https://securityonline.info/cisa-kev-catalog-additions-net-f5-bigip-cisco/"]]},
+{id:"n-linux-52910",date:"2026-12-09",title:"Linux kernel BPF bug now used to become root",cve:"CVE-2026-52910",product:"Linux kernel 4.5 and later (BPF reuseport)",cvss:"",sev:"high",sevw:"Local root",tags:["x","kev"],
+sum:"A use-after-free in how the kernel frees classic BPF programs on reuseport sockets, fixed back in June, is now in CISA's exploited list as a privilege-escalation bug.",
+why:"Attackers who already have a foothold use bugs like this to go from a normal user to root. It also hits RHEL 6, 8, 9 and 10 kernels and some Siemens industrial devices.",
+todo:["Update to a fixed kernel (5.10.259, 5.15.210, 6.1.176, 6.6.143, 6.12.94, 6.18.36, 7.0.13 or newer).","Check your distro's tracker for its own build number."],
+src:[["CVE record","https://cveawg.mitre.org/api/cve/CVE-2026-52910"],["SecurityOnline KEV roundup","https://securityonline.info/cisa-kev-catalog-additions-net-f5-bigip-cisco/"]],learn:"l-uaf"},
+{id:"n-wa-23871",date:"2026-12-09",title:"WhatsApp ad replies could leak your IP address",cve:"CVE-2026-23871",product:"WhatsApp and WhatsApp Business for Android before 2.26.17.4",cvss:"3.5",sev:"low",tags:["x","kev"],
+sum:"A crafted Click to WhatsApp ad reply could load media from an attacker's server and reveal the phone's IP. WhatsApp found it while breaking up a scam campaign.",
+why:"Low score, but it was used for real against people, so CISA listed it. US agencies have until 23 December.",
+todo:["Update WhatsApp on Android to 2.26.17.4 or later."],
+src:[["The Hacker News","https://thehackernews.com/2026/11/whatsapp-patches-3-security-flaws.html"],["SecurityOnline KEV roundup","https://securityonline.info/cisa-kev-catalog-additions-net-f5-bigip-cisco/"]]},
+{id:"n-cisco-131530",date:"2026-12-09",title:"Cisco email gateway bug hides commands in mail headers",cve:"CVE-2026-131530",product:"Cisco Secure Email Gateway (AsyncOS anti-spam engine)",cvss:"",sev:"high",sevw:"Exploited",tags:["x","kev"],
+sum:"Crafted SMTP headers can carry code that the anti-spam engine evaluates, giving command execution as root. CISA added it on 9 December.",
+why:"Email gateways sit on the internet and read every message, so anyone who can send mail can reach the bug.",
+todo:["Apply Cisco's fixed AsyncOS release from its advisory."],
+src:[["SecurityOnline KEV roundup","https://securityonline.info/cisa-kev-catalog-additions-net-f5-bigip-cisco/"],["Senserva KEV week","https://senserva.com/exploited-this-week.html"]]},
+{id:"n-ivanti-126124",date:"2026-12-09",title:"Ivanti ITSM max-severity bug sees first attacks",cve:"CVE-2026-126124",product:"Ivanti IT Service Management on-premises 2025.3 to 2026.2",cvss:"10.0",sev:"crit",tags:[],
+sum:"An unauthenticated deserialization bug gives remote code execution. A day after disclosure, a honeypot saw .NET deserialization payloads, though it isn't yet clear which Ivanti bug they aimed at.",
+why:"Ivanti said no customers were known to be hit at disclosure. Cloud instances were fixed on 8 November.",
+todo:["Install the November 2026 Security Patch for your on-premises version.","The same patch fixes three high-severity SQL injection bugs."],
+src:[["BleepingComputer","https://bleepingcomputer.com/news/security/ivanti-warns-of-max-severity-itsm-remote-code-execution-flaw"],["Ivanti","https://www.ivanti.com/blog/december-2026-patch-tuesday"]]},
+{id:"n-pt-dec",date:"2026-12-08",title:"December Patch Tuesday: 1,326 fixes and no new zero-days",cve:"",product:"Microsoft Windows, Office, Exchange, Hyper-V",cvss:"",sev:"med",sevw:"Roundup",tags:[],
+sum:"Microsoft fixed 1,326 CVEs, 105 of them Critical. None in the release itself was marked exploited; the exploited Exchange and Azure bugs came out separately.",
+why:"Hyper-V alone had 38 Critical fixes. Two bugs were public before their fixes: Entra Connect Sync (CVE-2026-20961) and Windows Narrator (CVE-2026-135312).",
+todo:["Roll out the monthly updates as usual, Hyper-V hosts and Exchange first."],
+src:[["Ivanti","https://www.ivanti.com/blog/december-2026-patch-tuesday"]]},
+{id:"n-exch-145693",date:"2026-12-06",title:"Exchange OWA zero-day has no patch yet",cve:"CVE-2026-145693",product:"Exchange Server Subscription Edition (2016 and 2019 too, unsupported)",cvss:"9.3",sev:"crit",tags:["x","np","kev"],
+sum:"An email with hidden JavaScript runs in the reader's browser when opened in Outlook Web Access. Attackers can read the victim's mail or send as them.",
+why:"There is no fix yet. Exchange 2016 and 2019 are out of support and Microsoft calls them permanently vulnerable. Exchange Online isn't affected.",
+todo:["Make sure the Emergency Mitigation service applied the CSP rule (needs a June 2026 or newer build), or run EOMT on air-gapped servers.","The mitigation doesn't protect Internet Explorer or Edge IE mode.","Expect side effects: OWA calendar printing and some inline images break."],
+src:[["Microsoft Exchange blog","https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588"],["SecurityWeek","https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/"]],learn:"l-owa"},
+{id:"n-apim-139934",date:"2026-12-05",title:"Azure API Management flaw used to steal API secrets",cve:"CVE-2026-139934",product:"Azure API Management Classic (Developer, Basic, Standard, Premium)",cvss:"9.8",sev:"crit",tags:["x","kev"],
+sum:"Crafted requests let an attacker with no login do admin actions on an APIM instance, including reading stored secrets. Norway's security authority saw it used against energy companies.",
+why:"Microsoft fixed the service itself, but any secret that was stolen still works until you change it. APIM v2 and Consumption tiers aren't affected.",
+todo:["Rotate Named Values, identity provider secrets, subscription keys and the Key Vault secrets APIM uses.","Skip what you already rotated after the Azure Service Health notice MZK9-GH0.","Review logs and the systems those secrets reach."],
+src:[["BleepingComputer","https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/"],["Ivanti","https://www.ivanti.com/blog/december-2026-patch-tuesday"]],learn:"l-apim"},
+{id:"n-tc-136858",date:"2026-12-02",title:"TeamCity bug lets strangers pose as build agents",cve:"CVE-2026-136858",product:"JetBrains TeamCity On-Premises before 2026.1.7, 2026.2.3, 2026.3",cvss:"",sev:"crit",sevw:"Critical",tags:["x","kev"],
+sum:"By guessing a build agent's ID, often just 1, an attacker can register as that agent, receive its jobs and the secrets passed to them. watchTowr saw attempts a day after the bulletin.",
+why:"CI/CD servers hold the keys to production. A fake agent can also hand back tampered build output.",
+todo:["Update, or install the security patch plugin (works on 2021.2 and later, no restart).","Allow /app/agents only from your real agents' IPs.","Search teamcity-server.log for an existing agent with a different authorization token."],
+src:[["BleepingComputer","https://bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents"],["Senserva KEV week","https://senserva.com/exploited-this-week.html"]],learn:"l-ci"}
+];
+
+const LEARN=[
+{id:"l-nemesiis",title:"How NemesIIS turns a URL into code",tag:"Web servers",mins:7,
+one:"ASP.NET writes C# source for your pages behind the scenes. NemesIIS lets characters from the request path escape that generated source, so the attacker's text gets compiled and run.",
+flow:[["You send","A request with a strange path",0],["ASP.NET builds","C# source for the page, with the path inside",0],["Escape","Special characters break out of a compiler directive",1],["Compile","Attacker text becomes real code",1],["Run","Code runs as the web app",1]],
+body:`<h3>First, what is dynamic compilation?</h3>
+<p>Classic ASP.NET pages (.aspx, .ascx and friends) are not ready-made programs. The first time one is requested, ASP.NET reads the page, writes C# (or VB) source code for it, compiles that into a DLL in the Temporary ASP.NET Files folder, and runs it. This is called runtime or dynamic compilation.</p>
+<p>The generated source contains bits of information about the original file, such as where it lives. Compiler directives are special lines that talk to the compiler instead of being normal code. A familiar example is <code>#line</code>, which tells the compiler which original file and line a piece of code came from, so error messages point to the right place.</p>
+<h3>Where it goes wrong</h3>
+<p>Microsoft says specially crafted characters in a request path can escape the compiler directives in that generated source. Think of it like SQL injection, but the "query" is C# source and the "database" is the compiler. If text you control is copied into source code without being made safe, the right characters end the directive early and whatever follows is read as code.</p>
+<p>Because the bug is in the framework's compile pipeline, it doesn't matter how well the app itself is written. Any app on .NET Framework that uses runtime compilation can be reachable, including third-party products built on it.</p>
+<h3>What attackers did next</h3>
+<ol><li>Ran <code>whoami</code> through <code>cmd /c</code> with markers like <code>NEMESIIS-RCE:</code> to confirm it worked.</li>
+<li>Searched config folders for <code>machineKey</code> and read the AutoGenKeys registry key.</li>
+<li>Loaded Cobalt Strike in memory through PowerShell.</li></ol>
+<p>Why the machine key matters: ASP.NET uses it to sign and encrypt ViewState and auth cookies. With the key, an attacker can forge a signed ViewState that deserializes into code execution later, even after you patch. That's why rotating keys is part of cleanup.</p>
+<h3>Spot it and fix it</h3>
+<ul><li>Patch and restart. .NET 5+ and .NET Core are not affected.</li>
+<li>Alert on <code>w3wp.exe</code> starting <code>cmd.exe</code> or <code>powershell.exe</code>.</li>
+<li>Look for files like <code>C:\\Windows\\Temp\\o_*.txt</code>.</li></ul>`,
+pt:"On a web test, fingerprint classic ASP.NET (X-AspNet-Version header, .aspx, __VIEWSTATE) and check the patch level. Never fire public PoCs at a client's production box without written scope for it.",
+src:[["Rapid7","https://rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework"]]},
+{id:"l-path",title:"Path equivalence: two spellings, one file",tag:"Access control",mins:5,
+one:"If the access check and the file lookup disagree on whether two paths are the same, an attacker uses the spelling the check doesn't recognise. That class of bug is behind the IIS zero-day.",
+flow:[["Rule","Block /admin unless logged in",0],["Request","Asks for /admin, spelled differently",1],["Check","Rule doesn't match the odd spelling",1],["Lookup","Server still finds the same page",1],["Result","Protected page served",1]],
+body:`<h3>The idea</h3>
+<p>Many apps protect pages with rules in config, for example "anything under /admin needs a login". The rule engine compares the request path with the rule. Later, a different part of the server turns that same path into a real file or handler.</p>
+<p>Path equivalence (CWE-41) happens when those two parts normalise paths differently. Upper and lower case, encoded characters, extra dots or slashes, or odd separators can make one string that the rule engine thinks is "not /admin" while the file lookup still lands on /admin.</p>
+<h3>Common shapes of this bug in general</h3>
+<pre>/Admin/page.aspx      (case)
+/admin./page.aspx     (trailing dot)
+/admin%2fpage.aspx    (encoded slash)
+//admin/page.aspx     (doubled slash)</pre>
+<p>These are general examples of the bug class, not the exact trick for CVE-2026-105519. Microsoft hasn't published that detail, only that a crafted request bypasses config-based access rules on apps using ASP.NET Forms authentication.</p>
+<h3>Why the impact varies</h3>
+<p>Getting past the rule only gives you whatever the protected page does. A read-only report leaks data. An admin upload page can become code execution. That's why Microsoft lists everything from information leaks to remote code.</p>
+<h3>The real fix</h3>
+<ul><li>Normalise the path once, then use that same value for both the check and the lookup.</li>
+<li>Check permissions inside the page or handler too, not only in a path rule.</li></ul>`,
+pt:"When a path returns 401 or 302 to login, try case changes, trailing dots, encoded slashes and double slashes on in-scope targets. It's a cheap, classic bypass test.",
+src:[["Tenable FAQ","https://www.tenable.com/blog/cve-2026-105519-frequently-asked-questions-about-microsoft-iis-zero-day-vulnerability-patched"],["BreachNews","https://breachnews.com/cyber-attacks/microsoft-iis-zero-day-cve-2026-105519-emergency-patch/"]]},
+{id:"l-uaf",title:"Use-after-free and RCU, explained with a kernel bug",tag:"Linux kernel",mins:6,
+one:"The kernel freed a BPF program while another CPU could still be using it. Waiting one RCU grace period before freeing fixes it.",
+flow:[["CPU 1","Receives a UDP packet, starts using the filter",0],["CPU 2","Replaces the filter and frees the old one now",1],["CPU 1","Keeps reading freed memory",1],["Attacker","Refills that memory with chosen data",1],["Result","Kernel runs on attacker data, user becomes root",1]],
+body:`<h3>Use-after-free in one breath</h3>
+<p>A program frees a piece of memory but something still holds a pointer to it. Later code reads or writes through that stale pointer. If an attacker manages to put their own data in that freed spot first, the program now trusts attacker data. In the kernel, that can lead to running with root powers.</p>
+<h3>What is RCU?</h3>
+<p>Read-Copy-Update is how the Linux kernel lets many readers use shared data without locks. A writer makes a new copy, swaps the pointer, and then must wait for a grace period, a moment when every reader that might have seen the old copy has finished, before freeing it.</p>
+<h3>The bug in CVE-2026-52910</h3>
+<p>With SO_REUSEPORT, several sockets share one port and a small classic BPF program picks which socket gets each packet. When that program was detached or replaced, the kernel freed it straight away instead of waiting for the grace period. A packet arriving at the same moment could still be running <code>reuseport_select_sock()</code> with the old program, reading freed memory. The fix simply frees it after the grace period.</p>
+<h3>Why it matters now</h3>
+<p>The fix landed in June 2026, but CISA added it to its exploited list on 9 December. Old kernels stay around for years, which is exactly what attackers count on after they get a low-privilege shell.</p>
+<h3>Fix</h3>
+<ul><li>Fixed in 5.10.259, 5.15.210, 6.1.176, 6.6.143, 6.12.94, 6.18.36, 7.0.13 and 7.1.</li>
+<li>Run <code>uname -r</code> and compare with your distro's security tracker.</li></ul>`,
+pt:"In a network or internal test, once you land a shell, record the kernel version and map it to known local privilege escalation CVEs. It belongs in the report even if you don't exploit it.",
+src:[["CVE record","https://cveawg.mitre.org/api/cve/CVE-2026-52910"]]},
+{id:"l-owa",title:"Why one email can run JavaScript in OWA",tag:"Email and XSS",mins:5,
+one:"Outlook Web Access shows email as HTML in your browser. If script slips through its cleaning, it runs with your mailbox session. Microsoft's stopgap is a Content Security Policy.",
+flow:[["Attacker","Sends an email with hidden script",1],["Exchange","Stores it like any other mail",0],["Victim","Opens it in OWA",0],["Browser","Runs the script as the victim",1],["Result","Read mail, send as victim",1]],
+body:`<h3>The idea</h3>
+<p>Webmail has a hard job: it must show rich HTML from strangers inside a page that holds your logged-in session. It strips out anything that could run, like script tags and event handlers. If a crafted email gets something past that filter, it's stored cross-site scripting delivered by email.</p>
+<p>Microsoft calls CVE-2026-145693 a spoofing bug, but its own description is that a crafted email can run JavaScript in the browser when opened in OWA. The script runs with the victim's session, so it can read their mail or send messages as them.</p>
+<h3>Why a CSP helps</h3>
+<p>A Content Security Policy is a header that tells the browser which scripts are allowed. Microsoft's mitigation adds one through an IIS rewrite rule, so even if script reaches the page, the browser refuses to run it. Internet Explorer and Edge IE mode don't support CSP, so they stay exposed.</p>
+<h3>Why things break</h3>
+<p>A strict CSP also blocks some of OWA's own features, which is why calendar printing and some inline images stop working until the real patch ships.</p>
+<h3>Fix</h3>
+<ul><li>Confirm the mitigation is applied with the Exchange Health Checker.</li>
+<li>Plan off Exchange 2016 and 2019. They won't get a fix.</li></ul>`,
+pt:"In web tests, read the CSP header on every app. A missing or weak CSP (unsafe-inline, wildcards) turns any HTML injection into real impact, so note it.",
+src:[["Microsoft Exchange blog","https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588"],["SecurityWeek","https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/"]]},
+{id:"l-ci",title:"Hijacking a build agent: why CI/CD is a big target",tag:"Supply chain",mins:5,
+one:"TeamCity trusted anyone who knew an agent's ID. Agent IDs start at 1, so an attacker could pose as a real agent and collect its jobs and secrets.",
+flow:[["Attacker","Registers saying it is agent 1",1],["Server","Treats it as the trusted agent",1],["Server","Sends it jobs with secrets",1],["Attacker","Steals keys, returns tampered builds",1]],
+body:`<h3>How CI/CD agents work</h3>
+<p>A CI server like TeamCity plans builds. Build agents are the worker machines that pull jobs, check out code, run tests and package releases. To do that, jobs carry secrets: cloud keys, signing certificates, deploy tokens.</p>
+<h3>The bug</h3>
+<p>Agents register with the server and receive an authorization token. With CVE-2026-136858, an attacker who could guess an existing agent's ID could take over that identity without proper authentication. IDs usually count up from 1, so guessing is easy.</p>
+<h3>What an attacker gets</h3>
+<ul><li>The jobs meant for that agent, with their credentials.</li>
+<li>The ability to report fake build results.</li>
+<li>The ability to return changed output files that run attacker code in later builds. That's a supply-chain attack.</li></ul>
+<h3>Fix</h3>
+<ul><li>Update, or install JetBrains' patch plugin.</li>
+<li>Allow <code>/app/agents</code> only from your real agents' IPs.</li>
+<li>If you suspect abuse, rotate every secret passed to affected builds and treat their artifacts as untrusted.</li></ul>`,
+pt:"When a CI server is in scope, check whether agent and API endpoints are reachable from the internet at all. Exposure alone is often the finding.",
+src:[["BleepingComputer","https://bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents"]]},
+{id:"l-apim",title:"When the cloud is fixed but your secrets are not",tag:"Cloud",mins:4,
+one:"Microsoft fixed the Azure API Management bug on its side. But secrets stolen before the fix still work, so the customer's job is rotation.",
+flow:[["Before fix","Attacker reads APIM secrets",1],["Microsoft","Patches the service",0],["Still true","Stolen keys keep working",1],["You","Rotate every secret",0]],
+body:`<h3>The idea</h3>
+<p>With cloud services, the provider patches the platform and you often do nothing. That only closes the door. Anything taken before the door closed is still in the attacker's hands.</p>
+<h3>CVE-2026-139934</h3>
+<p>On Classic APIM tiers, crafted requests let an unauthenticated attacker perform admin operations, including secrets management. Exposed items include Named Values, identity provider and OpenID Connect client secrets, subscription keys and management tokens.</p>
+<h3>Why rotation is the real fix</h3>
+<p>An API gateway often holds keys to the backends behind it. Those keys let an attacker skip the gateway entirely and talk to your systems directly. Rotating them makes the stolen copies useless.</p>
+<h3>Checklist</h3>
+<ul><li>Rotate APIM Named Values and the Key Vault secrets they reference.</li>
+<li>Rotate identity provider secrets and subscription keys.</li>
+<li>Review logs on the systems those keys could reach.</li></ul>`,
+pt:"In API tests, look at what an API gateway's keys unlock behind it. A leaked subscription key with broad backend access is a much bigger finding than it first looks.",
+src:[["BleepingComputer","https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/"]]}
+];
+const PICK={"n-iis-105519":"door","n-forti-147577":"monitor","n-panos-0342":"badge","n-nemesiis":"server","n-f5-145717":"shield","n-linux-52910":"penguin","n-wa-23871":"chat","n-cisco-131530":"mail","n-ivanti-126124":"package","n-pt-dec":"calendar","n-exch-145693":"mail","n-apim-139934":"cloud","n-tc-136858":"pipeline",
+"l-nemesiis":"server","l-path":"door","l-uaf":"memory","l-owa":"mail","l-ci":"pipeline","l-apim":"cloud"};
+const spark=(x,y,s)=>`<path class="f-w" opacity=".9" d="M${x} ${y-s}l${s*.3} ${s*.7} ${s*.7} ${s*.3}-${s*.7} ${s*.3}-${s*.3} ${s*.7}-${s*.3}-${s*.7}-${s*.7}-${s*.3} ${s*.7}-${s*.3}z"/>`;
+const gear=(cx,cy,r,n)=>{let d="";for(let i=0;i<n*2;i++){const a=i*Math.PI/n,rr=i%2?r:r+7;d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1)}return d+"Z"};
+const eyes=(x1,x2,y)=>`<circle class="f-i" cx="${x1}" cy="${y}" r="4"/><circle class="f-i" cx="${x2}" cy="${y}" r="4"/><circle class="f-w" cx="${x1+1.5}" cy="${y-1.5}" r="1.3"/><circle class="f-w" cx="${x2+1.5}" cy="${y-1.5}" r="1.3"/>`;
+const bug=(x,y)=>`<g><path class="s-i" style="stroke-width:3" d="M${x-12} ${y-4}h-7M${x-12} ${y+4}h-7M${x+12} ${y-4}h7M${x+12} ${y+4}h7M${x-4} ${y-11}l-4-7M${x+4} ${y-11}l4-7"/><ellipse class="f-c" cx="${x}" cy="${y}" rx="12" ry="14"/><path class="s-w" style="stroke-width:2" d="M${x} ${y-12}v26"/>${eyes(x-4,x+4,y-5)}</g>`;
+const ART={
+server:()=>`<ellipse class="sh" cx="160" cy="128" rx="60" ry="7"/><rect class="f-l" x="116" y="20" width="88" height="106" rx="12"/><rect class="f-w" x="126" y="32" width="68" height="20" rx="5"/><rect class="f-w" x="126" y="60" width="68" height="20" rx="5"/><rect class="f-w" x="126" y="88" width="68" height="20" rx="5"/><circle class="f-m" cx="182" cy="42" r="4"/><circle class="f-m" cx="182" cy="70" r="4"/><circle class="f-c" cx="182" cy="98" r="4"/><path class="s-i" style="stroke-width:3" d="M134 42h28M134 70h20M134 98h24"/><rect class="f-w" x="222" y="30" width="60" height="34" rx="8"/><text x="232" y="53" font-size="17" class="f-c">{ }</text><path class="s-i" style="stroke-width:3" d="M222 56l-14 10"/>${bug(96,58)}`,
+shield:()=>`<g class="f-p">${[0,1,2].map(r=>[0,1,2,3,4,5,6].map(c=>`<rect x="${44+c*34+(r%2?17:0)}" y="${70+r*20}" width="30" height="16" rx="3"/>`).join("")).join("")}</g><ellipse class="sh" cx="160" cy="132" rx="56" ry="6"/><path class="f-l" d="M160 14l50 17v38c0 33-22 52-50 63-28-11-50-30-50-63V31z"/><path class="f-w" d="M160 28l36 12v29c0 24-16 39-36 48-20-9-36-24-36-48V40z"/><path class="s-c" d="M164 30l-10 22 12 8-14 22 10 10-8 20"/><circle class="f-i" cx="146" cy="68" r="3.5"/><circle class="f-i" cx="176" cy="68" r="3.5"/><path class="s-i" style="stroke-width:3" d="M150 84q10-6 20 0"/>`,
+penguin:()=>`<ellipse class="sh" cx="160" cy="130" rx="44" ry="6"/><ellipse class="f-i" cx="160" cy="80" rx="36" ry="46"/><ellipse class="f-w" cx="160" cy="90" rx="25" ry="34"/><circle class="f-w" cx="149" cy="60" r="8"/><circle class="f-w" cx="171" cy="60" r="8"/><circle class="f-i" cx="150" cy="61" r="4"/><circle class="f-i" cx="170" cy="61" r="4"/><path class="f-y" d="M154 70h12l-6 9z"/><ellipse class="f-y" cx="146" cy="126" rx="11" ry="5"/><ellipse class="f-y" cx="174" cy="126" rx="11" ry="5"/><path class="f-y" d="M138 28l8 10 14-14 14 14 8-10-4 18h-36z"/><circle class="f-p" cx="140" cy="76" r="5" opacity=".8"/><circle class="f-p" cx="180" cy="76" r="5" opacity=".8"/><rect class="f-w" x="212" y="36" width="70" height="30" rx="8"/><text x="222" y="57" font-size="16" class="f-c">#root</text>`,
+chat:()=>`<ellipse class="sh" cx="150" cy="130" rx="60" ry="6"/><path class="f-w" d="M100 26h104a20 20 0 0 1 20 20v40a20 20 0 0 1-20 20h-70l-22 18 4-18h-16a20 20 0 0 1-20-20V46a20 20 0 0 1 20-20z"/><circle class="f-m" cx="130" cy="66" r="7"/><circle class="f-m" cx="152" cy="66" r="7"/><circle class="f-m" cx="174" cy="66" r="7"/><path class="s-c" stroke-dasharray="3 8" d="M214 40q30-30 52-6"/><path class="f-c" d="M262 20a14 14 0 0 1 14 14c0 11-14 24-14 24s-14-13-14-24a14 14 0 0 1 14-14z"/><circle class="f-w" cx="262" cy="34" r="5"/>`,
+mail:()=>`<ellipse class="sh" cx="160" cy="130" rx="62" ry="6"/><rect class="f-w" x="146" y="18" width="62" height="50" rx="6"/><text x="156" y="49" font-size="20" class="f-c">&lt;/&gt;</text><rect class="f-l" x="102" y="48" width="116" height="76" rx="10"/><path class="f-p" d="M102 58l58 38 58-38v56a10 10 0 0 1-10 10H112a10 10 0 0 1-10-10z"/><path class="s-w" d="M106 120l40-30M214 120l-40-30"/>${eyes(150,170,104)}`,
+cloud:()=>`<ellipse class="sh" cx="160" cy="132" rx="50" ry="5"/><path class="f-w" d="M104 84a26 26 0 0 1 6-51 34 34 0 0 1 64-8 28 28 0 0 1 42 26 22 22 0 0 1-4 43H110a6 6 0 0 1-6-10z"/>${eyes(150,176,60)}<path class="s-i" style="stroke-width:3" d="M156 72q7 5 14 0"/><g transform="rotate(30 236 104)"><circle class="f-y" cx="220" cy="104" r="12"/><circle class="f-w" cx="220" cy="104" r="4"/><rect class="f-y" x="230" y="100" width="36" height="8" rx="3"/><rect class="f-y" x="252" y="106" width="6" height="10"/><rect class="f-y" x="260" y="106" width="6" height="8"/></g><path class="s-c" style="stroke-width:3" d="M206 76l-6-8M220 72l0-10M234 78l6-8"/>`,
+pipeline:()=>`<path class="f-m" d="${gear(92,46,22,9)}"/><circle class="f-w" cx="92" cy="46" r="9"/><path class="f-l" d="${gear(126,30,13,7)}"/><circle class="f-w" cx="126" cy="30" r="5"/><rect class="f-i" x="52" y="104" width="216" height="16" rx="8"/>${[70,110,150,190,230,250].map(x=>`<circle class="f-s" cx="${x}" cy="112" r="4"/>`).join("")}<rect class="f-p" x="76" y="72" width="34" height="32" rx="5"/><rect class="f-l" x="128" y="72" width="34" height="32" rx="5"/><rect class="f-y" x="182" y="64" width="42" height="40" rx="6"/>${eyes(196,210,80)}<circle class="f-w" cx="196" cy="80" r="7" fill-opacity="0" style="stroke:var(--ink);stroke-width:2.5"/><circle class="f-w" cx="210" cy="80" r="7" fill-opacity="0" style="stroke:var(--ink);stroke-width:2.5"/><path class="f-i" d="M193 92q10-7 20 0q-10 4-20 0z"/><rect class="f-w" x="232" y="24" width="56" height="28" rx="8"/><text x="240" y="44" font-size="14" class="f-c">agent 1?</text>`,
+calendar:()=>`<ellipse class="sh" cx="160" cy="130" rx="50" ry="6"/><rect class="f-w" x="116" y="20" width="88" height="104" rx="12"/><path class="f-c" d="M116 32a12 12 0 0 1 12-12h64a12 12 0 0 1 12 12v12h-88z"/><text x="146" y="38" font-size="14" class="f-w">DEC</text><text x="146" y="100" font-size="52" class="f-i">8</text><g transform="rotate(-24 160 80)"><rect class="f-y" x="116" y="70" width="88" height="22" rx="11" opacity=".92"/><rect class="f-p" x="148" y="72" width="24" height="18" rx="3"/></g>${[0,1,2].map(i=>`<rect class="f-l" x="${222+i*6}" y="${92-i*22}" width="44" height="14" rx="7" opacity="${.5+i*.2}"/>`).join("")}`,
+package:()=>`<ellipse class="sh" cx="160" cy="130" rx="54" ry="6"/><path class="s-i" style="stroke-width:3" d="M160 76c-8-6 8-12 0-18s8-12 0-18"/><circle class="f-c" cx="160" cy="34" r="16"/><path class="f-c" d="M148 22l-4-12 10 6zM172 22l4-12-10 6z"/>${eyes(154,166,32)}<path class="s-w" style="stroke-width:2.5" d="M154 41q6 4 12 0"/><path class="f-y" d="M118 76h84v44a6 6 0 0 1-6 6h-72a6 6 0 0 1-6-6z"/><path class="f-y" d="M118 76l-18-14 20-6 18 20zM202 76l18-14-20-6-18 20z" opacity=".8"/><rect class="f-w" x="146" y="92" width="28" height="16" rx="3"/><text x="226" y="112" font-size="14" class="f-l">.NET</text>`,
+door:()=>`<ellipse class="sh" cx="176" cy="128" rx="50" ry="6"/><rect class="f-l" x="150" y="22" width="60" height="104" rx="8"/><rect class="f-w" x="160" y="34" width="40" height="84" rx="4"/><circle class="f-y" cx="192" cy="80" r="4"/><rect class="f-w" x="148" y="4" width="64" height="18" rx="6"/><text x="156" y="18" font-size="13" class="f-c">/admin</text><path class="s-i" d="M48 56h70l24 22"/><path class="s-c" stroke-dasharray="6 6" d="M48 104h70l24-22"/><path class="f-i" d="M142 70l12 8-14 4z"/><text x="40" y="50" font-size="13" class="f-i">/admin</text><text x="40" y="124" font-size="13" class="f-c">/Admin./</text><path class="f-m" d="M240 50a18 18 0 1 1 0 36 18 18 0 0 1 0-36z"/><path class="s-w" d="M232 68l6 6 11-12"/>`,
+memory:()=>`<ellipse class="sh" cx="160" cy="130" rx="110" ry="6"/>${[0,1,2,3,4,5].map(i=>i===3?`<rect x="${48+i*38}" y="74" width="32" height="44" rx="6" style="fill:none;stroke:var(--coral);stroke-width:3;stroke-dasharray:5 4"/>`:`<rect class="${i%2?"f-l":"f-p"}" x="${48+i*38}" y="74" width="32" height="44" rx="6"/>`).join("")}<text x="160" y="134" font-size="12" class="f-c">freed</text><rect class="f-i" x="140" y="10" width="40" height="34" rx="6"/>${[0,1,2,3].map(i=>`<path class="s-i" style="stroke-width:3" d="M${146+i*9} 44v6M${146+i*9} 10v-6"/>`).join("")}<text x="146" y="32" font-size="12" class="f-w">CPU</text><path class="s-c" d="M168 46q6 14-2 24"/><path class="f-c" d="M160 66l8 10 6-12z"/>${bug(268,40)}`,
+badge:()=>`<ellipse class="sh" cx="160" cy="130" rx="50" ry="6"/><rect class="f-l" x="150" y="6" width="20" height="18" rx="3"/><rect class="f-w" x="112" y="20" width="96" height="104" rx="12"/><circle class="f-p" cx="160" cy="54" r="18"/>${eyes(154,166,52)}<path class="s-i" style="stroke-width:3" d="M136 86h48M144 100h32"/><g transform="rotate(-14 200 100)"><rect x="168" y="86" width="72" height="26" rx="6" style="fill:none;stroke:var(--coral);stroke-width:3"/><text x="178" y="105" font-size="15" class="f-c">SAML?</text></g>`,
+monitor:()=>`<ellipse class="sh" cx="160" cy="130" rx="60" ry="6"/><rect class="f-i" x="92" y="14" width="136" height="90" rx="10"/><rect class="f-w" x="100" y="22" width="120" height="74" rx="5"/><rect class="f-i" x="150" y="104" width="20" height="16"/><rect class="f-i" x="128" y="118" width="64" height="7" rx="3"/><path class="s-i" style="stroke-width:2.5" d="M160 58L124 40M160 58l36-18M160 58l-36 24M160 58l36 24"/><circle class="f-l" cx="160" cy="58" r="10"/>${[[124,40],[196,40],[124,82],[196,82]].map(([x,y])=>`<rect class="f-m" x="${x-8}" y="${y-6}" width="16" height="12" rx="3"/>`).join("")}${bug(250,54)}`
+};
+
+
+const IMG={
+"n-iis-105519":["photo-1585914641050-fa9883c4e21c","Jaye Haych","https://unsplash.com/photos/black-and-silver-padlock-on-white-door-7tkDoo2L_Eg","Web server"],
+"n-forti-147577":["photo-1558494949-ef010cbdcc31","Taylor Vick","https://unsplash.com/photos/cable-network-M5tzZtFCOfs","Network"],
+"n-panos-0342":["photo-1762163516269-3c143e04175c","Domaintechnik","https://unsplash.com/photos/server-rack-with-blinking-green-lights-VHmBX7FnXw0","Firewall"],
+"n-nemesiis":["photo-1584169417032-d34e8d805e8b","İsmail Enes Ayhan","https://unsplash.com/photos/server-room-aisle-with-metal-equipment-racks-lVZjvw-u9V8","Web server"],
+"n-f5-145717":["photo-1784652852605-6945598f2af3","Tony Marinescu","https://unsplash.com/photos/modern-data-center-with-rows-of-white-server-cabinets-fImCPTZ026U","Remote access"],
+"n-linux-52910":["photo-1629654297299-c8506221ca97","Gabriel Heinzer","https://unsplash.com/photos/command-line-interface-with-sudo-prompt-4Mw7nkQDByk","Linux"],
+"n-wa-23871":["photo-1592890288564-76628a30a657","Jonas Leupe","https://unsplash.com/photos/person-holding-black-android-smartphone-wK-elt11pF0","Mobile"],
+"n-cisco-131530":["photo-1584543515885-b8981dbf0b5d","Le Vu","https://unsplash.com/photos/envelope-shaped-bokeh-lights-vSlCNmZdjHQ","Email"],
+"n-ivanti-126124":["photo-1551434678-e076c223a692","Tim van der Kuip","https://unsplash.com/photos/CPs2X8JYmS8","IT service desk"],
+"n-pt-dec":["photo-1633526543814-9718c8922b7a","Towfiqu barbhuiya","https://unsplash.com/photos/a-calendar-with-red-push-buttons-pinned-to-it-bwOAixLG0uc","Patch Tuesday"],
+"n-exch-145693":["photo-1596526131083-e8c633c948d2","Brett Jordan","https://unsplash.com/photos/closeup-of-mail-app-icon-on-phone-LPZy4da9aRo","Email"],
+"n-apim-139934":["photo-1513002749550-c59d786b8e6c","Taylor Van Riper","https://unsplash.com/photos/above-cloud-photo-of-blue-skies-yQorCngxzwI","Cloud"],
+"n-tc-136858":["photo-1515879218367-8466d910aaa4","Chris Ried","https://unsplash.com/photos/a-computer-screen-with-a-bunch-of-code-on-it-ieic5Tq8YMk","CI/CD"],
+"l-nemesiis":["photo-1542831371-29b0f74f9713","Florian Olivo","https://unsplash.com/photos/lines-of-html-codes-4hbJ-eymZ1o","Web servers"],
+"l-path":["photo-1580106815433-a5b1d1d53d85","Paul Hanaoka","https://unsplash.com/photos/a-long-hallway-with-glass-doors-leading-to-another-room-s0XabTAKvak","Access control"],
+"l-uaf":["photo-1562408590-e32931084e23","Umberto","https://unsplash.com/photos/blue-circuit-board-jXd2FSvcRr8","Linux kernel"],
+"l-owa":["photo-1557200134-90327ee9fafa","Stephen Phillips","https://unsplash.com/photos/black-laptop-computer-3Mhgvrk4tjM","Email and XSS"],
+"l-ci":["photo-1607799279861-4dd421887fb3","Mohammad Rahmani","https://unsplash.com/photos/laptop-screen-displaying-colorful-code-8qEB0fTe9Vw","Supply chain"],
+"l-apim":["photo-1609770231080-e321deccc34c","Amol Tyagi","https://unsplash.com/photos/metal-key-in-wall-keyhole-0juktkOTkpU","Cloud"]
+};
+
+const KEY="lsn.read.v1";
+let read={};
+try{read=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){read={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(read))}catch(e){}};
+let view="news",filt="all",q="",open=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+const SEV={crit:"Critical",high:"High",med:"Medium",low:"Low"};
+const TAGS={x:["x","Exploited"],np:["np","No patch"],kev:["kev","CISA KEV"]};
+const ALL=()=>[...NEWS,...LEARN];
+const setRead=(id,v)=>{if(v)read[id]=read[id]||Date.now();else delete read[id];save()};
+const sevText=n=>n.cvss?`CVSS ${n.cvss}`:(n.sevw||SEV[n.sev]);
+
+function pic(id,w,tags){
+  const i=IMG[id]||["","","",""];
+  return `<div class="img"><img src="https://images.unsplash.com/${i[0]}?auto=format&fit=crop&w=${w}&q=70" alt="" loading="lazy" decoding="async"><div class="ph" role="img" aria-label="${esc(i[3])}"><svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid meet">${spark(30,28,9)}${spark(292,112,7)}${spark(58,118,5)}${(ART[PICK[id]]||ART.server)()}</svg></div>${tags||""}</div>`;
+}
+const credit=id=>{const i=IMG[id];return i?`<p class="credit">Photo: <a href="${i[2]}" target="_blank" rel="noopener">${esc(i[1])} on Unsplash</a></p>`:""};
+const tagRow=n=>n.tags.length?`<div class="tags">${n.tags.map(t=>`<span class="tag ${TAGS[t][0]}">${TAGS[t][1]}</span>`).join("")}</div>`:"";
+const status=id=>read[id]?"<span>Read</span>":'<span class="new">New</span>';
+
+function newsCard(n,lead){
+  return `<button class="card ${read[n.id]?"read":""} ${lead?"lead":""}" data-open="${n.id}">
+  ${pic(n.id,lead?1200:700,tagRow(n))}
+  <div style="display:flex;flex-direction:column;gap:10px">
+  <div class="meta"><span>${fmt(n.date)}</span><span class="sev s-${n.sev}">${esc(sevText(n))}</span>${status(n.id)}</div>
+  <h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p></div></button>`;
+}
+function learnCard(l,lead){
+  return `<button class="card ${read[l.id]?"read":""} ${lead?"lead":""}" data-open="${l.id}">
+  ${pic(l.id,lead?1200:700,`<div class="tags"><span class="tag">${esc(l.tag)}</span></div>`)}
+  <div style="display:flex;flex-direction:column;gap:10px">
+  <div class="meta"><span>${l.mins} min read</span>${status(l.id)}</div>
+  <h3>${esc(l.title)}</h3><p>${esc(l.one)}</p></div></button>`;
+}
+
+function newsPost(n){
+  const l=n.learn&&LEARN.find(x=>x.id===n.learn);
+  return `<article class="post"><button class="back" data-go="news">&larr; All news</button>
+  <div class="meta"><span>${fmt(n.date)} 2026</span><span class="sev s-${n.sev}">${esc(sevText(n))}</span>${n.tags.map(t=>`<span class="tag ${TAGS[t][0]}">${TAGS[t][1]}</span>`).join("")}</div>
+  <h2>${esc(n.title)}</h2>${pic(n.id,1400)}${credit(n.id)}
+  <p class="lede">${esc(n.sum)}</p>
+  <dl class="facts">${n.cve?`<dt>CVE</dt><dd class="cve">${esc(n.cve)}</dd>`:""}<dt>Affects</dt><dd>${esc(n.product)}</dd><dt>Severity</dt><dd>${esc(sevText(n))}</dd></dl>
+  <h3>Why it matters</h3><p>${esc(n.why)}</p>
+  <h3>What to do</h3><ul>${n.todo.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+  ${l?`<div class="box"><h3>Learn how it works</h3><p><a href="#${l.id}">${esc(l.title)}</a>, a ${l.mins} minute lesson.</p></div>`:""}
+  <p class="src">Sources: ${n.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("")}</p>
+  ${acts(n.id,"news")}</article>`;
+}
+function learnPost(l){
+  const flow=l.flow.map(f=>`<div class="step ${f[2]?"bad":""}"><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join("");
+  return `<article class="post"><button class="back" data-go="learn">&larr; All lessons</button>
+  <div class="meta"><span class="tag" style="background:var(--pink);color:var(--pinkink)">${esc(l.tag)}</span><span>${l.mins} min read</span></div>
+  <h2>${esc(l.title)}</h2>${pic(l.id,1400)}${credit(l.id)}
+  <div class="oneline">${esc(l.one)}</div>
+  <div class="flow" aria-label="How the attack flows">${flow}</div>
+  ${l.body}
+  <div class="box"><h3>Pentester angle</h3><p>${esc(l.pt)}</p></div>
+  <p class="src">Sources: ${l.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("")}</p>
+  ${acts(l.id,"learn")}</article>`;
+}
+function acts(id,v){
+  const list=v==="news"?NEWS:LEARN,nx=list.find(x=>!read[x.id]&&x.id!==id);
+  return `<div class="acts">${nx?`<button class="btn main" data-open="${nx.id}">Next unread</button>`:`<button class="btn main" data-go="${v}">Back to ${v==="news"?"news":"lessons"}</button>`}<button class="btn" data-toggle="${id}">${read[id]?"Mark unread":"Mark read"}</button></div>`;
+}
+
+function counts(){
+  const un=NEWS.filter(n=>!read[n.id]).length,ul=LEARN.filter(l=>!read[l.id]).length;
+  [["#n-news",un],["#n-learn",ul]].forEach(([s,c])=>{const e=$(s);e.textContent=c;c?e.removeAttribute("data-z"):e.setAttribute("data-z","")});
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===view)));
+}
+
+function render(){
+  counts();
+  const m=$("#main");
+  if(open){const it=ALL().find(x=>x.id===open);if(it){m.innerHTML=view==="news"?newsPost(it):learnPost(it);return}}
+  const isN=view==="news",list=isN?NEWS:LEARN;
+  const hay=x=>(isN?[x.title,x.cve,x.product,x.sum,x.why]:[x.title,x.tag,x.one]).join(" ").toLowerCase();
+  const items=list.filter(x=>(filt==="all"||(filt==="read"?!!read[x.id]:!read[x.id]))&&(!q||hay(x).includes(q)));
+  const ex=NEWS.filter(n=>n.tags.includes("x")).length,np=NEWS.filter(n=>n.tags.includes("np")).length;
+  const unread=list.filter(x=>!read[x.id]).length;
+  const card=isN?newsCard:learnCard;
+  m.innerHTML=`<div class="tools"><div class="search"><input id="q" type="search" placeholder="Search CVE, product or word" aria-label="Search" value="${esc(q)}"></div>
+  ${["all","unread","read"].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filt}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}
+  <button class="link" data-all="1">Mark all read</button><button class="link" data-all="0">Mark all unread</button></div>
+  <div class="intro"><div><h1>${isN?"This week in cyber":"Learn how it works"}</h1>
+  <p>${isN?`${ex} exploited bugs and ${np} still unpatched, from 2 to 10 December 2026. ${unread} unread.`:`${list.length} plain-language lessons on this week's bugs. ${unread} unread.`}</p></div></div>
+  ${items.length?(items.length>2&&!q&&filt==="all"?card(items[0],true)+`<div class="grid">${items.slice(1).map(x=>card(x)).join("")}</div>`:`<div class="grid">${items.map(x=>card(x)).join("")}</div>`):`<div class="empty">${filt==="unread"&&!q?"All caught up. Nice work!":"Nothing matches that yet."}</div>`}`;
+  const qi=$("#q");if(qi&&q){qi.focus();qi.setSelectionRange(q.length,q.length)}
+}
+
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(NEWS.some(n=>n.id===h)){view="news";open=h;setRead(h,true)}
+  else if(LEARN.some(l=>l.id===h)){view="learn";open=h;setRead(h,true)}
+  else{view=h==="learn"?"learn":"news";open=null}
+  render();
+  if(open)window.scrollTo(0,0);
+}
+const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open],[data-go],[data-toggle],[data-f],[data-all],.tab");if(!t)return;
+  if(t.classList.contains("tab")){filt="all";q="";go(t.dataset.v)}
+  else if(t.dataset.open){go(t.dataset.open)}
+  else if(t.dataset.go){go(t.dataset.go)}
+  else if(t.dataset.toggle){setRead(t.dataset.toggle,!read[t.dataset.toggle]);render()}
+  else if(t.dataset.f){filt=t.dataset.f;render()}
+  else if(t.dataset.all){(view==="news"?NEWS:LEARN).forEach(x=>setRead(x.id,t.dataset.all==="1"));render()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.trim().toLowerCase();render()}});
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG"){const b=e.target.closest(".img");b&&b.classList.add("noimg");document.body.classList.add("nophotos")}},true);
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
