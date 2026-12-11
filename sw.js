@@ -1,7 +1,7 @@
 // LSN service worker.
 // The page itself is fetched from the network first, so new stories show as soon as they're pushed.
 // The saved copy is only used when there's no connection.
-const VERSION = "lsn-v1";
+const VERSION = "lsn-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./logo.svg", "./icon-192.png", "./icon-512.png", "./favicon-64.png"];
 
 self.addEventListener("install", e => {
