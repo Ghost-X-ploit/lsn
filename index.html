@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00a86b">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LSN">
 <title>LSN</title>
 <meta name="claude:search" content="LSN, short for Learn Something New, is a clean cyber security news site. A News tab lists this week's exploited CVEs and zero-days as photo cards that open into full stories with what to do and sources, and a Learn tab holds plain-language lessons on how each new bug works. Every story and lesson can be marked read or unread, kept in the browser. It looks like a crisp white magazine with emerald and pink accents, like a security newsletter or threat digest.">
 <meta name="description" content="LSN, Learn Something New: this week's most important cyber security news, and simple lessons on how new vulnerabilities work.">
@@ -45,7 +52,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .barin{height:56px;display:flex;align-items:center;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
-.logo b{background:var(--green);color:#fff;border-radius:10px;padding:3px 9px;font-weight:800;font-size:18px;letter-spacing:.01em}
+.logo svg{width:34px;height:34px;flex:none;display:block}
+.logo b{font-weight:800;font-size:21px;letter-spacing:.01em;color:var(--ink)}
 .logo span{font-weight:600;font-size:15px;color:var(--soft)}
 .tabs{display:flex;gap:2px;margin-left:auto;background:var(--panel);border-radius:12px;padding:3px}
 .tab{border:0;background:none;border-radius:9px;padding:0 14px;height:38px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;color:var(--soft)}
@@ -136,7 +144,7 @@ pre{overflow-x:auto;background:var(--panel);border-radius:12px;padding:12px 14px
 <body>
 <header class="bar">
   <div class="wrap barin">
-    <a class="logo" href="#news" aria-label="LSN home"><b>LSN</b><span>Learn Something New</span></a>
+    <a class="logo" href="#news" aria-label="LSN home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#00a86b"/><path d="M256 92 L384 138 V246 C384 334 330 392 256 426 C182 392 128 334 128 246 V138 Z" fill="#ffffff" stroke="#0d0f0e" stroke-width="12" stroke-linejoin="round"/><path d="M256 168 Q266 240 340 252 Q266 264 256 336 Q246 264 172 252 Q246 240 256 168 Z" fill="#ff8fab" stroke="#0d0f0e" stroke-width="11" stroke-linejoin="round"/><path d="M330 150 Q334 170 352 174 Q334 178 330 198 Q326 178 308 174 Q326 170 330 150 Z" fill="#00a86b"/><circle cx="186" cy="322" r="11" fill="#ffd6e0" stroke="#0d0f0e" stroke-width="6"/></svg><b>LSN</b><span>Learn Something New</span></a>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="t-news" aria-selected="true" data-v="news">News <span class="n" id="n-news"></span></button>
       <button class="tab" role="tab" id="t-learn" aria-selected="false" data-v="learn">Learn <span class="n" id="n-learn"></span></button>
@@ -484,6 +492,7 @@ document.addEventListener("error",e=>{if(e.target.tagName==="IMG"){const b=e.tar
 window.addEventListener("hashchange",route);
 route();
 }
+if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 </script>
 </body>
 </html>
